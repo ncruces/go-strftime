@@ -3,6 +3,7 @@ package strftime
 import (
 	"bytes"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -209,6 +210,12 @@ func layout(fmt string, parsing bool) (string, error) {
 
 	parser.format = func(spec, flag byte) error {
 		if layout := goLayout(spec, flag, parsing); layout != "" {
+			if parsing && underscored(dst, layout) {
+				layout = goLayout(spec, flag, false)
+			}
+			if underscored(dst, layout) {
+				return formatError{message: "cannot follow '_'"}
+			}
 			dst = append(dst, layout...)
 			return nil
 		}
@@ -237,6 +244,21 @@ func layout(fmt string, parsing bool) (string, error) {
 		return "", err
 	}
 	return string(dst), nil
+}
+
+// underscored reports whether Go would read the '_' ending dst
+// and the start of layout as a single _2 or __2 element.
+func underscored(dst []byte, layout string) bool {
+	if !bytes.HasSuffix(dst, []byte("_")) {
+		return false
+	}
+	if strings.HasPrefix(layout, "_2") {
+		return true
+	}
+	if !strings.HasPrefix(layout, "2") {
+		return false
+	}
+	return bytes.HasSuffix(dst, []byte("__")) || !strings.HasPrefix(layout, "2006")
 }
 
 // UTS35 converts a strftime format specification
