@@ -2,6 +2,7 @@ package strftime
 
 import (
 	"bytes"
+	"errors"
 	"strconv"
 	"time"
 )
@@ -158,6 +159,8 @@ func AppendFormat(dst []byte, fmt string, t time.Time) []byte {
 // in fmt literals:
 //
 //	Jan Mon MST PM pm
+//
+// Abbreviated month and weekday names cannot be followed by a lowercase ASCII letter.
 func Parse(fmt, value string) (time.Time, error) {
 	pattern, err := layout(fmt, true)
 	if err != nil {
@@ -177,15 +180,23 @@ func Parse(fmt, value string) (time.Time, error) {
 // in fmt literals:
 //
 //	Jan Mon MST PM pm
+//
+// Abbreviated month and weekday names cannot be followed by a lowercase ASCII letter.
 func Layout(fmt string) (string, error) {
 	return layout(fmt, false)
 }
 
 func layout(fmt string, parsing bool) (string, error) {
 	dst := buffer(fmt)
+	var shortName bool
+	const shortNameMessage = "strftime: cannot put a lowercase letter after an abbreviated month or weekday"
 	var parser parser
 
 	parser.literal = func(b byte) error {
+		if shortName && 'a' <= b && b <= 'z' {
+			return errors.New(shortNameMessage)
+		}
+		shortName = false
 		if '0' <= b && b <= '9' {
 			return literalErr(b)
 		}
@@ -209,7 +220,11 @@ func layout(fmt string, parsing bool) (string, error) {
 
 	parser.format = func(spec, flag byte) error {
 		if layout := goLayout(spec, flag, parsing); layout != "" {
+			if shortName && 'a' <= layout[0] && layout[0] <= 'z' {
+				return errors.New(shortNameMessage)
+			}
 			dst = append(dst, layout...)
+			shortName = spec == 'a' || spec == 'b' || spec == 'h'
 			return nil
 		}
 

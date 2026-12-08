@@ -26,6 +26,12 @@ var timeTests = []struct {
 	{"%a %h %d %T %z %Y", time.RubyDate, "E MMM dd HH:mm:ss xx yyyy", "Fri Aug 07 06:05:04 +0000 2009"},
 	{"%a, %d %b %Y %T %Z", time.RFC1123, "E, dd MMM yyyy HH:mm:ss zzz", "Fri, 07 Aug 2009 06:05:04 UTC"},
 	{"%a, %d %b %Y %T GMT", http.TimeFormat, "E, dd MMM yyyy HH:mm:ss 'GMT'", "Fri, 07 Aug 2009 06:05:04 GMT"},
+	{"%a-log %F", "Mon-log 2006-01-02", "E-'log 'yyyy-MM-dd", "Fri-log 2009-08-07"},
+	{"%bReport", "JanReport", "MMM'Report'", "AugReport"},
+	{"%bdata", "", "MMM'data'", "Augdata"},
+	{"%hlog", "", "MMM'log'", "Auglog"},
+	{"%aday", "", "E'day'", "Friday"},
+	{"%a%P", "", "", "Friam"},
 	{"%Y-%m-%dT%H:%M:%SZ", time.RFC3339[:20], "yyyy-MM-dd'T'HH:mm:ss'Z'", "2009-08-07T06:05:04Z"},
 	// Date formats
 	{"%v", "_2-Jan-2006", "d-MMM-yyyy", " 7-Aug-2009"},
@@ -231,8 +237,14 @@ func TestParse(t *testing.T) {
 }
 
 func TestParse_Error(t *testing.T) {
-	if got, err := strftime.Parse("%C", ""); err == nil || !got.IsZero() {
-		t.Errorf("Parse(%q) = %v", "%C", got)
+	for _, test := range []struct{ format, value string }{
+		{"%C", ""},
+		{"%bdata", "Jandata"},
+		{"%aday", "Friday"},
+	} {
+		if got, err := strftime.Parse(test.format, test.value); err == nil || !got.IsZero() {
+			t.Errorf("Parse(%q, %q) = %v, %v; want zero time and an error", test.format, test.value, got, err)
+		}
 	}
 }
 
