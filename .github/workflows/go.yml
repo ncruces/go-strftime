@@ -26,4 +26,5 @@ jobs:
       run: go test -v ./...
 
     - name: Update coverage badge
+      if: github.event_name != 'pull_request'
       uses: ncruces/go-coverage-report@v0
