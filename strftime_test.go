@@ -66,6 +66,12 @@ var timeTests = []struct {
 	{"%-d-%b-%Y is day %j of the year", "2-Jan-2006 is day 002 of the year", "d-MMM-yyyy 'is day 'DDD 'of the year'", "7-Aug-2009 is day 219 of the year"},
 	{"%-d-%b-%Y is day %-j of the year", "", "d-MMM-yyyy 'is day 'D 'of the year'", "7-Aug-2009 is day 219 of the year"},
 	{"%-A, is day #%u of the week", "", "", "Friday, is day #5 of the week"},
+	{"%Y_%m_%d", "2006_01_02", "yyyy_MM_dd", "2009_08_07"},
+	{"%Y_%-m_%-d", "", "yyyy_M_d", "2009_8_7"},
+	{"%Y_%e", "", "", "2009_ 7"},
+	{"%Y_%j", "2006_002", "yyyy_DDD", "2009_219"},
+	{"%H_%Y", "15_2006", "HH_yyyy", "06_2009"},
+	{"%d__%Y", "", "dd__yyyy", "07__2009"},
 	// Parsing
 	{"", "", "", ""},
 	{"%", "%", "%", "%"},
