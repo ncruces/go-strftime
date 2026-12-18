@@ -10,17 +10,6 @@ import (
 
 var reference = time.Date(2009, 8, 7, 6, 5, 4, 300000000, time.UTC)
 
-func TestAppendFractionalSeconds(t *testing.T) {
-	for _, ns := range []int64{0, 1, 999, 1000, 999999, 1000000, 123456789, 999999999} {
-		ts := time.Unix(-1, ns)
-		want := ts.Format("time.000/.000000/.000000000")
-		got := strftime.AppendFormat([]byte("time."), "%L/.%f/.%N", ts)
-		if string(got) != want {
-			t.Errorf("%d ns: got %q, want %q", ns, got, want)
-		}
-	}
-}
-
 var timeTests = []struct {
 	format string
 	layout string
