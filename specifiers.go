@@ -22,6 +22,9 @@ func goLayout(spec, flag byte, parsing bool) string {
 	case 'a':
 		return "Mon"
 	case 'e':
+		if flag == '-' && !parsing {
+			return "2"
+		}
 		return "_2"
 	case 'd':
 		if flag == '-' || parsing {

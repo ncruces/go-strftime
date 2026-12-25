@@ -2,6 +2,7 @@ package strftime_test
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -33,6 +34,7 @@ var timeTests = []struct {
 	{"%D", "01/02/06", "MM/dd/yy", "08/07/09"},
 	{"%x", "01/02/06", "MM/dd/yy", "08/07/09"},
 	{"%e-%b-%Y", "_2-Jan-2006", "", " 7-Aug-2009"},
+	{"%-e-%b-%Y", "2-Jan-2006", "", "7-Aug-2009"},
 	{"%Y-%m-%d", "2006-01-02", "yyyy-MM-dd", "2009-08-07"},
 	{"%m/%d/%y", "01/02/06", "MM/dd/yy", "08/07/09"},
 	// Time formats
@@ -150,6 +152,12 @@ func TestFormat_Hour(t *testing.T) {
 		}
 		if got := strftime.Format("%k", base); got != want.hour24 {
 			t.Errorf("Format(%q) = %q, want %q", "%k", got, want.hour24)
+		}
+		if got := strftime.Format("%-l", base); got != strings.TrimSpace(want.hour12) {
+			t.Errorf("Format(%q) = %q, want %q", "%-l", got, strings.TrimSpace(want.hour12))
+		}
+		if got := strftime.Format("%-k", base); got != strings.TrimSpace(want.hour24) {
+			t.Errorf("Format(%q) = %q, want %q", "%-k", got, strings.TrimSpace(want.hour24))
 		}
 	}
 }

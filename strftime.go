@@ -45,19 +45,19 @@ func AppendFormat(dst []byte, fmt string, t time.Time) []byte {
 			dst = appendInt2(dst, int(t.Day()), flag)
 			return nil
 		case 'e':
-			dst = appendInt2(dst, int(t.Day()), ' ')
+			dst = appendInt2(dst, int(t.Day()), blankPad(flag))
 			return nil
 		case 'I':
 			dst = append12Hour(dst, t, flag)
 			return nil
 		case 'l':
-			dst = append12Hour(dst, t, ' ')
+			dst = append12Hour(dst, t, blankPad(flag))
 			return nil
 		case 'H':
 			dst = appendInt2(dst, t.Hour(), flag)
 			return nil
 		case 'k':
-			dst = appendInt2(dst, t.Hour(), ' ')
+			dst = appendInt2(dst, t.Hour(), blankPad(flag))
 			return nil
 		case 'M':
 			dst = appendInt2(dst, t.Minute(), flag)
@@ -353,6 +353,15 @@ func append12Hour(dst []byte, t time.Time, flag byte) []byte {
 		h -= 12
 	}
 	return appendInt2(dst, h, flag)
+}
+
+// blankPad returns the padding flag for a space-padded specifier:
+// the '-' flag removes the padding, as it does for zero-padded ones.
+func blankPad(flag byte) byte {
+	if flag == '-' {
+		return flag
+	}
+	return ' '
 }
 
 func appendInt1(dst []byte, i int) []byte {
