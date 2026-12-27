@@ -18,6 +18,7 @@ func Format(fmt string, t time.Time) string {
 // to dst and returns the extended buffer.
 func AppendFormat(dst []byte, fmt string, t time.Time) []byte {
 	var parser parser
+	parser.lax = true
 
 	parser.literal = func(b byte) error {
 		dst = append(dst, b)
@@ -137,12 +138,7 @@ func AppendFormat(dst []byte, fmt string, t time.Time) []byte {
 			return nil
 		}
 
-		dst = append(dst, '%')
-		if flag != 0 {
-			dst = append(dst, flag)
-		}
-		dst = append(dst, spec)
-		return nil
+		return formatError{}
 	}
 
 	parser.parse(fmt)
